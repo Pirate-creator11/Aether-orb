@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(circle at 12% 15%, rgba(34, 211, 238, 0.15), transparent 42%),
+              radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.12), transparent 45%),
+              radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.08), transparent 50%),
+              #050811;
+  background-attachment: fixed;
+  color: #f1f5f9;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.font-mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+
+.glass-panel {
+  background: rgba(11, 17, 32, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.gesture-btn { transition: transform 0.14s ease, background-color 0.15s ease; }
+.gesture-btn:active { transform: scale(0.97); }
+
+.toast-pos { top: calc(env(safe-area-inset-top, 0px) + 4.5rem); }
+.dock-pad { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+input, select, button { font-size: 16px; }          /* stops zoom-on-focus */
+select.sel { font-size: 12px; }
+#mindMapDragHandle { touch-action: none; }
