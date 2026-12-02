@@ -1,0 +1,7 @@
+{
+  "appId": "com.aether.orb",
+  "appName": "AETHER ORB",
+  "webDir": "dist",
+  "backgroundColor": "#050811",
+  "android": { "allowMixedContent": false }
+}

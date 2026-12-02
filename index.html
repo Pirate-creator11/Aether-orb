@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>AETHER ORB</title>
+</head>
+<body class="bg-[#050811] text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="glass-panel border-b border-cyan-500/20 px-3 pt-2.5 pb-2 flex flex-col gap-2 sticky top-0 z-30" style="top: 0">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400/25 to-emerald-400/20 border border-cyan-400/50 flex items-center justify-center font-mono text-xs font-bold text-cyan-300">AO</div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold tracking-wide text-white truncate">AETHER ORB</h1>
+          <p id="sensorStatusText" class="text-[10px] font-mono text-cyan-300/80 truncate">STANDBY - CHAT READY OR TAP ORB</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="window.openSettings && window.openSettings()" class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-600 text-slate-200 text-[11px] font-mono">SETTINGS</button>
+        <button type="button" id="cameraToggleBtn" onclick="window.toggleCamera && window.toggleCamera()" class="px-3 py-2 rounded-xl bg-cyan-400 text-slate-950 text-[11px] font-mono font-bold">START CAM</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-700/70 rounded-xl px-2.5 py-1.5 shrink-0">
+        <button type="button" onclick="window.setOrbTheme && window.setOrbTheme('cyan')" class="w-5 h-5 rounded-full bg-cyan-400 border border-white/40" aria-label="Cyan"></button>
+        <button type="button" onclick="window.setOrbTheme && window.setOrbTheme('emerald')" class="w-5 h-5 rounded-full bg-emerald-400 border border-white/40" aria-label="Emerald"></button>
+        <button type="button" onclick="window.setOrbTheme && window.setOrbTheme('amber')" class="w-5 h-5 rounded-full bg-amber-400 border border-white/40" aria-label="Amber"></button>
+        <button type="button" onclick="window.setOrbTheme && window.setOrbTheme('rose')" class="w-5 h-5 rounded-full bg-rose-400 border border-white/40" aria-label="Rose"></button>
+      </div>
+      <select id="languageSelect" class="sel shrink-0 bg-slate-900/90 border border-slate-700 font-mono text-slate-200 rounded-xl px-2.5 py-2 focus:outline-none">
+        <option value="en-US">English (US)</option>
+        <option value="en-IN">English (India)</option>
+        <option value="ta-IN">Tamil (தமிழ்)</option>
+        <option value="hi-IN">Hindi (हिन्दी)</option>
+        <option value="te-IN">Telugu (తెలుగు)</option>
+        <option value="ml-IN">Malayalam (മലയാളം)</option>
+        <option value="es-ES">Spanish</option>
+        <option value="fr-FR">French</option>
+      </select>
+      <select id="voiceModeSelect" onchange="window.setVoiceMode && window.setVoiceMode(this.value)" class="sel shrink-0 bg-slate-900/90 border border-slate-700 font-mono text-cyan-300 rounded-xl px-2.5 py-2 focus:outline-none">
+        <option value="ultra-brief">VOICE: CONCISE</option>
+        <option value="normal">VOICE: DETAILED</option>
+        <option value="mute">VOICE: MUTE</option>
+      </select>
+      <button type="button" onclick="window.openFaceModal && window.openFaceModal()" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono font-semibold">FACES</button>
+      <button type="button" onclick="window.flipCamera && window.flipCamera()" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-600 text-slate-200 text-[11px] font-mono">FLIP CAM</button>
+    </div>
+  </header>
+
+  <div id="toastBanner" class="toast-pos hidden fixed left-3 right-3 z-50 glass-panel border border-cyan-400/50 text-cyan-200 text-xs font-mono px-4 py-2.5 rounded-xl shadow-lg text-center"></div>
+
+  <!-- Floating Mind Map -->
+  <div id="floatingMindMap" class="hidden fixed bottom-24 left-3 right-3 sm:right-auto z-40 glass-panel rounded-2xl sm:w-[32rem] border border-cyan-400/45 p-3 flex flex-col gap-3 shadow-2xl">
+    <div id="mindMapDragHandle" class="flex items-center justify-between gap-2 select-none border-b border-slate-800/90 pb-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="floatingMindMapTitle" class="text-xs font-mono font-bold tracking-wider text-cyan-300 uppercase truncate">FLOATING MIND MAP</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="window.copyMindMapText && window.copyMindMapText()" class="text-[11px] font-mono px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200">COPY</button>
+        <button type="button" onclick="window.closeFloatingMindMap && window.closeFloatingMindMap()" class="text-[11px] font-mono px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-200">CLOSE</button>
+      </div>
+    </div>
+    <div id="floatingMindMapBody" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[42vh] overflow-y-auto text-xs pr-0.5"></div>
+  </div>
+
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <div class="glass-panel relative rounded-2xl overflow-hidden aspect-[4/3] sm:aspect-video flex items-center justify-center bg-slate-950">
+        <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+        <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <div id="orbLauncherOverlay" onclick="window.toggleCamera && window.toggleCamera()" class="cursor-pointer flex flex-col items-center justify-center gap-2 z-10 p-4 text-center">
+          <div id="orbContainer" class="w-40 h-40 flex items-center justify-center"></div>
+          <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[11px] font-mono tracking-wider">TAP ORB TO ACTIVATE CAMERA</span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span id="gestureStatusLabel" class="text-cyan-300 font-semibold text-[11px]">SAFE MODE: USE BUTTONS OR ENABLE AUTO-GESTURE</span>
+          <div class="flex items-center gap-2">
+            <span id="gestureHoldPercent" class="text-slate-400">0%</span>
+            <button type="button" id="gestureAutoToggleBtn" onclick="window.toggleGestureAutoTrigger && window.toggleGestureAutoTrigger()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] text-slate-200">AUTO-GESTURE: OFF</button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+          <div id="gestureProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 w-0 transition-all duration-75"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+          <button type="button" onclick="window.scanObjectAndTrackPrice && window.scanObjectAndTrackPrice()" class="gesture-btn px-2.5 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-left flex flex-col gap-0.5">
+            <span class="text-[10px] font-mono text-cyan-300 font-bold">OPEN PALM</span><span class="text-xs text-slate-100 font-medium">Accurate Price</span>
+          </button>
+          <button type="button" onclick="window.identifyMainObject && window.identifyMainObject()" class="gesture-btn px-2.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-left flex flex-col gap-0.5">
+            <span class="text-[10px] font-mono text-emerald-300 font-bold">VICTORY (V)</span><span class="text-xs text-slate-100 font-medium">Find Object</span>
+          </button>
+          <button type="button" onclick="window.captureAndAnalyze && window.captureAndAnalyze('Read and extract all visible text, labels, or notes accurately.')" class="gesture-btn px-2.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-left flex flex-col gap-0.5">
+            <span class="text-[10px] font-mono text-sky-300 font-bold">POINT</span><span class="text-xs text-slate-100 font-medium">Read Page/Text</span>
+          </button>
+          <button type="button" onclick="window.stopSpeaking && window.stopSpeaking()" class="gesture-btn px-2.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-left flex flex-col gap-0.5">
+            <span class="text-[10px] font-mono text-rose-300 font-bold">CLOSED FIST</span><span class="text-xs text-slate-100 font-medium">Stop Voice</span>
+          </button>
+          <button type="button" onclick="window.repeatLastAnswer && window.repeatLastAnswer()" class="gesture-btn col-span-2 sm:col-span-1 px-2.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-left flex flex-col gap-0.5">
+            <span class="text-[10px] font-mono text-amber-300 font-bold">THUMBS UP</span><span class="text-xs text-slate-100 font-medium">Repeat Reply</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="window.generateChapterNotes && window.generateChapterNotes()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500/25 to-cyan-500/20 border border-emerald-400/50 text-emerald-100 text-xs font-mono font-semibold">Chapter Notes</button>
+          <button type="button" onclick="window.generateVisualMindMap && window.generateVisualMindMap()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-100 text-xs font-mono font-semibold">Mind Map</button>
+          <button type="button" onclick="window.generatePracticeQuiz && window.generatePracticeQuiz()" class="px-3 py-2 rounded-xl bg-purple-500/15 border border-purple-400/40 text-purple-200 text-xs font-mono">Quiz</button>
+          <button type="button" onclick="window.detectLanguageFromInput && window.detectLanguageFromInput()" class="px-3 py-2 rounded-xl bg-indigo-500/15 border border-indigo-400/40 text-indigo-200 text-xs font-mono">Detect Lang</button>
+          <button type="button" onclick="window.translateContent && window.translateContent()" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs font-mono">Translate</button>
+          <button type="button" onclick="window.showTrackedPricesSummary && window.showTrackedPricesSummary()" class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-mono text-amber-200">Price Log</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg:col-span-5 flex flex-col gap-3">
+      <div id="pinnedAnswerCard" class="glass-panel rounded-2xl p-4 border border-cyan-500/30">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-bold">Response</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="pinnedQuestionPreview" class="text-[11px] font-mono text-slate-400 truncate max-w-[150px]">Ready</span>
+            <button type="button" onclick="window.copyLastAnswer && window.copyLastAnswer()" class="text-[10px] font-mono px-2.5 py-1.5 rounded bg-slate-800 text-slate-300">COPY</button>
+          </div>
+        </div>
+        <div id="pinnedAnswerText" class="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap max-h-[45vh] overflow-y-auto min-h-[72px]">Type a chapter name (e.g. "Data Protection"), tap Chapter Notes or Mind Map, ask any study doubt, or scan a product for an accurate INR/USD price.</div>
+        <div id="pinnedSourcesContainer" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3 min-h-[160px] max-h-[460px] overflow-y-auto flex flex-col gap-2.5" id="chatContainer">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span>STUDY &amp; SCAN THREAD</span>
+          <button type="button" onclick="window.clearHistory && window.clearHistory()" class="text-[11px] text-slate-400 px-2 py-1">CLEAR</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom input dock -->
+  <form id="queryForm" class="fixed bottom-0 inset-x-0 z-30 px-3 pt-2 dock-pad bg-gradient-to-t from-[#050811] via-[#050811]/95 to-transparent">
+    <div class="glass-panel rounded-2xl p-2 flex items-center gap-2 max-w-3xl mx-auto">
+      <input id="promptInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="Ask a doubt, type a chapter, or chat..." class="flex-1 min-w-0 bg-transparent px-3 py-2 text-white placeholder-slate-400 focus:outline-none" />
+      <button type="button" id="micButton" class="w-12 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 flex items-center justify-center shrink-0 text-xs font-mono">MIC</button>
+      <button type="submit" class="px-4 h-11 rounded-xl bg-cyan-400 text-slate-950 text-xs font-mono font-bold shrink-0">ASK</button>
+    </div>
+  </form>
+
+  <!-- Faces modal -->
+  <div id="faceModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-slate-700 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-mono font-bold text-white">SAVED FACE PROFILES</h2>
+        <button type="button" onclick="window.closeFaceModal && window.closeFaceModal()" class="text-xs font-mono text-slate-300 px-2 py-1">CLOSE</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="faceNameInput" type="text" placeholder="Person's name..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
+        <button type="button" onclick="window.saveCurrentFaceProfile && window.saveCurrentFaceProfile()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-mono font-bold">SAVE</button>
+      </div>
+      <div id="savedFacesList" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto text-xs font-mono text-slate-300"></div>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 border border-slate-700 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-mono font-bold text-white">SETTINGS</h2>
+        <button type="button" onclick="window.closeSettings && window.closeSettings()" class="text-xs font-mono text-slate-300 px-2 py-1">CLOSE</button>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-snug">API keys are stored only on this phone. They are never bundled into the app file.</p>
+
+      <label class="text-[11px] font-mono text-cyan-300">AI PROVIDER</label>
+      <select id="setProvider" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none">
+        <option value="groq">Groq</option>
+        <option value="gemini">Gemini</option>
+      </select>
+
+      <label class="text-[11px] font-mono text-cyan-300">GROQ KEY 1 (primary)</label>
+      <input id="setGroqKey1" type="password" autocomplete="off" placeholder="gsk_..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none" />
+      <label class="text-[11px] font-mono text-cyan-300">GROQ KEY 2 (backup, optional)</label>
+      <input id="setGroqKey2" type="password" autocomplete="off" placeholder="gsk_..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none" />
+      <label class="text-[11px] font-mono text-cyan-300">GEMINI KEY (optional)</label>
+      <input id="setGeminiKey" type="password" autocomplete="off" placeholder="AIza..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none" />
+
+      <label class="text-[11px] font-mono text-cyan-300">TEXT MODEL</label>
+      <input id="setTextModel" type="text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none" />
+      <label class="text-[11px] font-mono text-cyan-300">VISION MODEL</label>
+      <input id="setVisionModel" type="text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none" />
+      <label class="text-[11px] font-mono text-cyan-300">GEMINI MODEL</label>
+      <input id="setGeminiModel" type="text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none" />
+
+      <button type="button" onclick="window.saveSettings && window.saveSettings()" class="mt-1 py-3 rounded-xl bg-cyan-400 text-slate-950 text-xs font-mono font-bold">SAVE</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
